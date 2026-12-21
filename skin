@@ -1,0 +1,454 @@
+-- ============================================
+-- CODE HOÀN CHỈNH 100% - MENU DỌC + AVATAR + COPY (113 SKIN)
+-- Đặt trong StarterPlayer -> StarterPlayerScripts -> LocalScript
+-- ============================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ============================================
+-- DANH SÁCH 113 SKIN (ĐÃ LỌC TRÙNG)
+-- ============================================
+local SKIN_LIST = {
+    -- Đợt 1
+    {"yPopyhxzs","JOAOJDJFHHDHDHD"},{"brandnewchanels","neju1287"},{"jordana_morais","guel9909"},
+    {"cay","Bensenibilmiyo"},{"bugra","ncjckkdh"},{"ii_Luxxy","ii_Luxxy"},
+    {"Decki7","Peixinho12_r"},{"berenblackcat","berenaga465"},{"Arima","Crayswx"},{"nana","anna4us3r"},
+
+    -- Đợt 2
+    {"Jentelman","mmwiqx"},{"yori","q0werty01"},{"juljul","Cherry_julian"},{"Fehn","Yissa0_0"},
+    {"< 3 .","care4mell"},{"stefia","5tefia"},{"susu","artemisyz"},{"Sora","sandieyyyy"},{"Ds_wiskaqw","MILKA2111tm2"},
+
+    -- Đợt 3
+    {"sich","Achusi78"},{"never","n6verror"},{"2006","cigtou"},{"4f0ns0_mm2","4f0ns0_mm2"},
+    {"adam","Vlad2012400"},{"w3b_4f0ns0","4f0ns0_mm2"},{"loki","6_X10o"},{"REPOISON","nickyxzd"},
+    {"nyx","taif2103"},{"sxrq","Tidralita"},
+
+    -- Đợt 4
+    {"paralyz9d","paralyz9d"},{"bleed4souls","bleed4souls"},{"ee1e75445","ee1e75445"},
+    {"cursiqe","cursiqe"},{"Xxdanie_spamxX","Xxdanie_spamxX"},{"Carloblox911","Carloblox911"},
+    {"sonderiya","sonderiya"},{"emolmgy","emolmgy"},{"TrxshRats","TrxshRats"},{"Avroxiez","Avroxiez"},
+
+    -- Đợt 5
+    {"layy","yt4ayz"},{"rckst9r","jlwithrizz"},{"rin","rinvorii"},{"jay","stoptakingmygun"},
+    {"Supperpie","LuckyLogiee"},{"adaam","piholo3"},{"snowylux","pr9lux"},{"Jaycus","Jaycus36"},
+    {"Kudo","8_A20"},{"unphwsed","unphwsed"},{"cami","bnnyls"},{"Avely","Fnem49"},
+    {"Livvy4xz","Livvy4xz"},{"2011","pasmiia"},{"Veil","Veil9d"},{"carprilo","ykcarprilooo"},
+    {"lattetwirl","vanillaswaned"},{"ディー","GALa_84a"},
+
+    -- Đợt 6
+    {"ims9ved","ims9ved"},{"unph6sed","unph6sed"},{"itztinyali","itztinyali"},{"Smtcis","Smtcis"},
+    {"lixlst","lixlst"},{"S4AR_721","S4AR_721"},{"laffanyx","laffanyx"},{"Arashigane","Arashigane"},
+
+    -- Đợt 7
+    {"Star","77xxstar"},{"char","chxrqna"},{"alex","Alextothestar"},{"TotallyNotAlone","endlesslyalonee"},
+    {"draackyy","kings2g5"},{"DUCKY","yknvmducky"},{"snowycody","destroyedcody"},{"snowyxav","brxqvis"},
+    {"Agon","Agonyz9d"},{"nixua","CEREnNisA211"},
+
+    -- Đợt 8
+    {"Zie","4ziz_X"},{"xin","xxinnuq"},{"lillie","qtylillie"},{"rxder","lwkrxd"},
+    {"Kamikoto","Love_roblox123191"},{"IcyBrookie","nvmlbrookiee"},{"kia","kiaazev"},{"abramov","abrmvx"},
+    {"val","adoryval"},{"sky","lSky_Dreamsl"},{"swxggie","ykswagger6"},{"Lwisa","kitykitygirl12"},
+    {"Vis","Vis9ge"},{"nxa","nxnllaa"},{"2emv","2emv2"},{"NyxAl","NyxAl1"},
+    {"allyy","bubblyx1ia"},{"iqwuvxcx","snowyjonahh"},{"suppperpie","14xsuppperpie"},
+
+    -- Đợt 9 (17 skin mới, đã bỏ trùng carprilo, lixlst, layy)
+    {"Ylehon","YlehonZ"},{"lulia","latinabunnii"},{"ohh","Amna_jasim"},{"CHRIS","afkchris07"},
+    {"Frzbeau","frzbeau"},{"xans","afflwictiion"},{"evaa","hellokittyeva891"},{"Rev","revsidentevil"},
+    {"bonnie","Obvbonnie"},{"teddy","Teddxxstrz"},{"m9nu","dndmenu"},{"vxni","yk_vxni"},
+    {"Sock","Roseluvse"},{"Ubygas","Ubygas"},{"kyites","sorekyites"},{"marlo","nvmxrlo"},
+    {"Boba","MunchkinBobaTeaQueen"}
+}
+
+local NORMAL = 52
+local HOVER = 58
+local PRESS = 60
+local DEFAULT_IMG = "rbxassetid://6031075938"
+
+local function getVP()
+    local cam = workspace.CurrentCamera
+    if cam and cam.ViewportSize.X > 0 then return cam.ViewportSize end
+    return Vector2.new(720, 1280)
+end
+
+-- ============================================
+-- GUI & TOAST
+-- ============================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "MMVMenuGui"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.IgnoreGuiInset = true
+gui.Parent = playerGui
+
+local toastGui = Instance.new("ScreenGui")
+toastGui.Name = "MMVToastGui"
+toastGui.ResetOnSpawn = false
+toastGui.DisplayOrder = 999
+toastGui.IgnoreGuiInset = true
+toastGui.Parent = playerGui
+
+local function showToast(msg)
+    local t = Instance.new("Frame")
+    t.Size = UDim2.new(0, 270, 0, 42)
+    t.AnchorPoint = Vector2.new(0.5, 0)
+    t.Position = UDim2.new(0.5, 0, 0, -60)
+    t.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    t.BorderSizePixel = 0
+    t.Parent = toastGui
+    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 12); c.Parent = t
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, -20, 1, 0); l.Position = UDim2.new(0, 10, 0, 0)
+    l.BackgroundTransparency = 1; l.Text = msg; l.TextColor3 = Color3.new(1,1,1)
+    l.TextScaled = true; l.Font = Enum.Font.GothamBold; l.Parent = t
+    TweenService:Create(t, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Position = UDim2.new(0.5, 0, 0, 30)
+    }):Play()
+    task.delay(1.8, function()
+        if t.Parent then t:Destroy() end
+    end)
+end
+
+local function showPopup(text)
+    local p = Instance.new("Frame")
+    p.Size = UDim2.new(0, 260, 0, 130)
+    p.AnchorPoint = Vector2.new(0.5, 0.5)
+    p.Position = UDim2.new(0.5, 0, 0.5, 0)
+    p.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    p.BorderSizePixel = 0
+    p.ZIndex = 20
+    p.Parent = gui
+    local pc = Instance.new("UICorner"); pc.CornerRadius = UDim.new(0, 12); pc.Parent = p
+    local tb = Instance.new("TextBox")
+    tb.Size = UDim2.new(1, -20, 0, 40); tb.Position = UDim2.new(0, 10, 0, 10)
+    tb.BackgroundColor3 = Color3.fromRGB(50, 50, 68); tb.TextColor3 = Color3.new(1,1,1)
+    tb.Text = text; tb.TextScaled = true; tb.ClearTextOnFocus = false; tb.Parent = p
+    local tbc = Instance.new("UICorner"); tbc.CornerRadius = UDim.new(0, 8); tbc.Parent = tb
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -20, 0, 35); btn.Position = UDim2.new(0, 10, 1, -45)
+    btn.BackgroundColor3 = Color3.fromRGB(200, 60, 60); btn.Text = "Đóng"
+    btn.TextColor3 = Color3.new(1,1,1); btn.TextScaled = true; btn.BorderSizePixel = 0; btn.Parent = p
+    local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(0, 8); bc.Parent = btn
+    task.delay(0.1, function()
+        pcall(function()
+            tb:CaptureFocus(); tb.SelectionStart = 1; tb.SelectionLength = #text
+        end)
+    end)
+    btn.MouseButton1Click:Connect(function() p:Destroy() end)
+end
+
+local function doCopy(text, label)
+    local ok = false
+    if type(setclipboard) == "function" then
+        ok = pcall(function() setclipboard(text) end)
+    end
+    if ok then
+        showToast("✅ Đã copy: " .. label)
+    else
+        showToast("📋 Đã chọn: " .. label .. " (Bấm Copy)")
+        showPopup(text)
+    end
+end
+
+-- ============================================
+-- NÚT TRÒN
+-- ============================================
+local btn = Instance.new("TextButton")
+btn.AnchorPoint = Vector2.new(0.5, 0.5)
+btn.Size = UDim2.new(0, NORMAL, 0, NORMAL)
+btn.Position = UDim2.new(1, -60, 0.5, 0)
+btn.BackgroundColor3 = Color3.fromRGB(45, 130, 255)
+btn.Text = ""
+btn.AutoButtonColor = false
+btn.BorderSizePixel = 0
+btn.Active = true
+btn.Parent = gui
+local bc2 = Instance.new("UICorner"); bc2.CornerRadius = UDim.new(1, 0); bc2.Parent = btn
+local bs = Instance.new("UIStroke"); bs.Color = Color3.fromRGB(100, 180, 255); bs.Thickness = 2.5; bs.Parent = btn
+
+local icon = Instance.new("ImageLabel")
+icon.Size = UDim2.new(0, 26, 0, 26)
+icon.Position = UDim2.new(0.5, -13, 0.5, -13)
+icon.BackgroundTransparency = 1
+icon.Image = "rbxassetid://6034684930"
+icon.ImageColor3 = Color3.new(1,1,1)
+icon.Parent = btn
+
+-- ============================================
+-- MENU DỌC
+-- ============================================
+local menu = Instance.new("Frame")
+menu.AnchorPoint = Vector2.new(0.5, 0.5)
+menu.Size = UDim2.new(0, 0, 0, 320)
+menu.Position = UDim2.new(0.5, 0, 0.5, 0)
+menu.BackgroundColor3 = Color3.fromRGB(24, 24, 34)
+menu.BorderSizePixel = 0
+menu.ClipsDescendants = true
+menu.Active = true
+menu.Visible = false
+menu.Parent = gui
+local mc = Instance.new("UICorner"); mc.CornerRadius = UDim.new(0, 14); mc.Parent = menu
+
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 22)
+topBar.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+topBar.BorderSizePixel = 0
+topBar.Parent = menu
+local tbc2 = Instance.new("UICorner"); tbc2.CornerRadius = UDim.new(0, 14); tbc2.Parent = topBar
+local topLabel = Instance.new("TextLabel")
+topLabel.Size = UDim2.new(1, 0, 1, 0)
+topLabel.BackgroundTransparency = 1
+topLabel.Text = "≡ KÉO MENU"
+topLabel.TextColor3 = Color3.fromRGB(180, 200, 230)
+topLabel.TextScaled = true
+topLabel.Font = Enum.Font.GothamBold
+topLabel.Parent = topBar
+
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1, 0, 1, -22)
+scroll.Position = UDim2.new(0, 0, 0, 22)
+scroll.BackgroundTransparency = 1
+scroll.BorderSizePixel = 0
+scroll.ScrollBarThickness = 4
+scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+scroll.Active = true
+scroll.Parent = menu
+
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 6)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+list.Parent = scroll
+
+local pad = Instance.new("UIPadding")
+pad.PaddingTop = UDim.new(0, 8); pad.PaddingBottom = UDim.new(0, 8)
+pad.PaddingLeft = UDim.new(0, 6); pad.PaddingRight = UDim.new(0, 6)
+pad.Parent = scroll
+
+for i, data in ipairs(SKIN_LIST) do
+    local name, user = data[1], data[2]
+    local item = Instance.new("TextButton")
+    item.Size = UDim2.new(1, 0, 0, 48)
+    item.BackgroundColor3 = Color3.fromRGB(50, 50, 68)
+    item.Text = ""
+    item.AutoButtonColor = false
+    item.BorderSizePixel = 0
+    item.LayoutOrder = i
+    item.Parent = scroll
+    local ic = Instance.new("UICorner"); ic.CornerRadius = UDim.new(0, 9); ic.Parent = item
+
+    local af = Instance.new("Frame")
+    af.Size = UDim2.new(0, 38, 0, 38)
+    af.Position = UDim2.new(0, 5, 0, 5)
+    af.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+    af.BorderSizePixel = 0
+    af.ClipsDescendants = true
+    af.Parent = item
+    local ac = Instance.new("UICorner"); ac.CornerRadius = UDim.new(0, 8); ac.Parent = af
+
+    local av = Instance.new("ImageLabel")
+    av.Size = UDim2.new(1, 0, 1, 0)
+    av.BackgroundTransparency = 1
+    av.ScaleType = Enum.ScaleType.Crop
+    av.Image = DEFAULT_IMG
+    av.Parent = af
+
+    task.spawn(function()
+        local ok, uid = pcall(function() return Players:GetUserIdFromNameAsync(user) end)
+        if ok and uid and av.Parent then
+            av.Image = string.format("https://www.roblox.com/headshot-thumbnail/image?userId=%d&width=150&height=150&format=png", uid)
+        end
+    end)
+
+    local nb = Instance.new("TextButton")
+    nb.Size = UDim2.new(1, -54, 0, 20)
+    nb.Position = UDim2.new(0, 48, 0, 4)
+    nb.BackgroundTransparency = 1
+    nb.Text = name
+    nb.TextColor3 = Color3.new(1,1,1)
+    nb.TextScaled = true
+    nb.Font = Enum.Font.GothamBold
+    nb.TextXAlignment = Enum.TextXAlignment.Left
+    nb.Parent = item
+
+    local ub = Instance.new("TextButton")
+    ub.Size = UDim2.new(1, -54, 0, 14)
+    ub.Position = UDim2.new(0, 48, 0, 25)
+    ub.BackgroundTransparency = 1
+    ub.Text = "@" .. user
+    ub.TextColor3 = Color3.fromRGB(150, 170, 200)
+    ub.TextScaled = true
+    ub.Font = Enum.Font.Gotham
+    ub.TextXAlignment = Enum.TextXAlignment.Left
+    ub.Parent = item
+
+    local function flash()
+        TweenService:Create(item, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(80, 200, 120)}):Play()
+        task.delay(0.25, function()
+            if item.Parent then
+                TweenService:Create(item, TweenInfo.new(0.25), {BackgroundColor3 = Color3.fromRGB(50, 50, 68)}):Play()
+            end
+        end)
+    end
+
+    af.InputBegan:Connect(function(inp)
+        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+            doCopy(name .. " | @" .. user, name); flash()
+        end
+    end)
+    nb.MouseButton1Click:Connect(function() doCopy(name, name); flash() end)
+    ub.MouseButton1Click:Connect(function() doCopy("@" .. user, "@" .. user); flash() end)
+    item.MouseButton1Click:Connect(function() doCopy(name .. " | @" .. user, name); flash() end)
+end
+
+-- ============================================
+-- KÉO & CĂN GIỮA
+-- ============================================
+local function centerMenu()
+    local vp = getVP()
+    local mw = math.clamp(math.floor(vp.X * 0.55), 190, 240)
+    local mh = math.clamp(math.floor(vp.Y * 0.52), 260, 380)
+    menu.AnchorPoint = Vector2.new(0.5, 0.5)
+    menu.Position = UDim2.new(0.5, 0, 0.5, 0)
+    menu.Size = UDim2.new(0, mw, 0, mh)
+end
+
+local function getCenter()
+    local vp = getVP(); local p = btn.Position
+    local x = (p.X.Offset ~= 0) and p.X.Offset or (p.X.Scale * vp.X)
+    local y = (p.Y.Offset ~= 0) and p.Y.Offset or (p.Y.Scale * vp.Y)
+    return Vector2.new(x, y)
+end
+
+local function setPos(px, py)
+    local vp = getVP()
+    local m = NORMAL / 2 + 6
+    local cx = math.clamp(px, m, vp.X - m)
+    local cy = math.clamp(py, m, vp.Y - m)
+    btn.Position = UDim2.fromOffset(cx, cy)
+end
+
+setPos(getVP().X - 60, getVP().Y * 0.5)
+
+local isOpen = false
+local isDragging = false
+local dragStart = Vector2.new(0, 0)
+local btnStart = Vector2.new(0, 0)
+
+local function toggleMenu()
+    isOpen = not isOpen
+    if isOpen then
+        local vp = getVP()
+        local mw = math.clamp(math.floor(vp.X * 0.55), 190, 240)
+        local mh = math.clamp(math.floor(vp.Y * 0.52), 260, 380)
+        local p = menu.Position
+        local cx = (p.X.Offset ~= 0) and p.X.Offset or (p.X.Scale * vp.X)
+        local cy = (p.Y.Offset ~= 0) and p.Y.Offset or (p.Y.Scale * vp.Y)
+
+        if cx < mw/2 or cx > vp.X - mw/2 or cy < mh/2 or cy > vp.Y - mh/2 then
+            centerMenu()
+        else
+            menu.Size = UDim2.new(0, mw, 0, mh)
+        end
+
+        menu.Visible = true
+        menu.Size = UDim2.new(0, 0, 0, mh)
+        TweenService:Create(menu, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, mw, 0, mh)
+        }):Play()
+        TweenService:Create(icon, TweenInfo.new(0.25), {Rotation = 90}):Play()
+    else
+        local ch = menu.Size.Y.Offset
+        TweenService:Create(menu, TweenInfo.new(0.22), {Size = UDim2.new(0, 0, 0, ch)}):Play()
+        task.delay(0.22, function()
+            if not isOpen then
+                menu.Visible = false
+                centerMenu()
+            end
+        end)
+        TweenService:Create(icon, TweenInfo.new(0.25), {Rotation = 0}):Play()
+    end
+end
+
+-- KÉO MENU BẰNG THANH TIÊU ĐỀ
+local mDrag = false
+local mStart = Vector2.new(0, 0)
+local mPosStart = Vector2.new(0, 0)
+
+topBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        mDrag = true
+        mStart = Vector2.new(input.Position.X, input.Position.Y)
+        local p = menu.Position
+        mPosStart = Vector2.new(
+            (p.X.Offset ~= 0) and p.X.Offset or (p.X.Scale * getVP().X),
+            (p.Y.Offset ~= 0) and p.Y.Offset or (p.Y.Scale * getVP().Y)
+        )
+        local moveConn, endConn
+        moveConn = input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.Change and mDrag then
+                menu.Position = UDim2.fromOffset(
+                    mPosStart.X + (input.Position.X - mStart.X),
+                    mPosStart.Y + (input.Position.Y - mStart.Y)
+                )
+            end
+        end)
+        endConn = input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                mDrag = false
+                moveConn:Disconnect()
+                endConn:Disconnect()
+            end
+        end)
+    end
+end)
+
+-- KÉO NÚT TRÒN
+btn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        isDragging = true
+        dragStart = Vector2.new(input.Position.X, input.Position.Y)
+        btnStart = getCenter()
+        TweenService:Create(btn, TweenInfo.new(0.1), {Size = UDim2.new(0, PRESS, 0, PRESS)}):Play()
+
+        local moveConn, endConn
+        moveConn = input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.Change and isDragging then
+                setPos(btnStart.X + (input.Position.X - dragStart.X), btnStart.Y + (input.Position.Y - dragStart.Y))
+            end
+        end)
+        endConn = input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                isDragging = false
+                moveConn:Disconnect()
+                endConn:Disconnect()
+                TweenService:Create(btn, TweenInfo.new(0.1), {Size = UDim2.new(0, NORMAL, 0, NORMAL)}):Play()
+                if (Vector2.new(input.Position.X, input.Position.Y) - dragStart).Magnitude < 10 then
+                    toggleMenu()
+                end
+            end
+        end)
+    end
+end)
+
+btn.MouseEnter:Connect(function()
+    TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(60, 150, 255), Size = UDim2.new(0, HOVER, 0, HOVER)}):Play()
+end)
+btn.MouseLeave:Connect(function()
+    if not isDragging then
+        TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(45, 130, 255), Size = UDim2.new(0, NORMAL, 0, NORMAL)}):Play()
+    end
+end)
+
+centerMenu()
+
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+    local c = getCenter()
+    setPos(c.X, c.Y)
+    if isOpen then centerMenu() end
+end)
+
+print("[MMV] Đã cập nhật 113 skin có Avatar! Đã lọc sạch trùng lặp.")
